@@ -6,6 +6,9 @@
 文件也可以这样用<br>
 反过来，同样支持
 
+**两台 Mac 之间也能同步新复制的文字和图片**<br>
+同一可信局域网内，可单独构建 [Mac ↔ Mac 组件](docs/MAC_LAN.md)。它使用已有的 SSH 服务，与下方 Windows 配对流程分开。
+
 ![泽龙与橘猫：让两台电脑之间的复制粘贴连起来](docs/art/copybridge-desk.webp)
 
 [构建与配对](docs/SETUP.md) · [实机验证与边界](docs/VERIFICATION.md) · [实现原理](docs/ARCHITECTURE.md)
@@ -25,7 +28,7 @@ CopyBridge 把这件事接起来
 两台电脑通过局域网直接通信
 不用把文件先发到聊天软件，也不经过中转服务器
 
-## 怎么用
+## Mac ↔ Windows 怎么用
 
 两台电脑先打开 CopyBridge，并连接同一可信网络
 
@@ -75,11 +78,11 @@ Windows 用 **Ctrl+C / Ctrl+V**
 
 ## 现在支持什么
 
-当前是 **一台 Mac 与一台 Windows 一对一连接**
+主应用支持 **一台 Mac 与一台 Windows 一对一连接**
 两端都要安装并打开 CopyBridge，网络互通，并完成配对
 可以一台连 Wi-Fi、另一台插同一路由器的网线
 访客网络或设备隔离可能阻止连接，即使 Wi-Fi 名称相同也不一定能用
-目前不支持手机、同系统互连、多台同时同步或直接跨不同外网连接
+主应用不支持手机、Windows 互连、多台组网或直接跨不同外网连接。下面的表格只适用于 Mac ↔ Windows。
 
 | 内容 | 当前范围 |
 | --- | --- |
@@ -92,6 +95,12 @@ Windows 用 **Ctrl+C / Ctrl+V**
 
 文件夹、多文件批次、未下载的云端文件、符号链接和富文本排版暂不支持
 视频按真实文件传输，目标软件是否接受视频粘贴，取决于软件自身
+
+### Mac ↔ Mac 单独安装
+
+两台 Mac 都登录桌面后，任意一端按 ⌘C，等另一端收到后按 ⌘V。支持 Apple Silicon 和 Intel 构建。
+只同步新复制的纯文字和静态图片内容，不传文件。原菜单栏的暂停和退出只控制 Windows 同步。
+安装前请先看[授权范围、配置、停用与移除](docs/MAC_LAN.md)。
 
 ## 真机上做到了哪里
 
@@ -115,7 +124,7 @@ v0.2 已核对 Mac 窗口导入配对<br>
 Windows 原生窗口的逐项点击仍待本机验收<br>
 这些状态会继续记入验证记录
 
-## 从源码开始
+## 从源码构建 Mac ↔ Windows
 
 这是供自行构建的源码版本
 构建后，在两端设置窗口完成配对
@@ -144,7 +153,7 @@ Start-Process .\build\windows\CopyBridge.exe -ArgumentList '--self-test' -Wait
 使用你自己的 Windows 生成配对邀请
 不要套用别人的设备资料
 
-## 放在哪里，什么时候停
+## Mac ↔ Windows 的文件与暂停
 
 收到的文件保存在两端用户目录的 `CopyBridge Received`
 退出应用不会自动删除它们，避免文档中的文件引用失效
@@ -158,6 +167,7 @@ Start-Process .\build\windows\CopyBridge.exe -ArgumentList '--self-test' -Wait
 | 位置 | 负责什么 |
 | --- | --- |
 | `apps/macos/CopyBridge.swift` | Mac 原生设置、菜单栏、剪贴板与传输 |
+| `apps/macos/CopyBridgeMacLAN.swift`、`MacLANSession.swift` | 可选的双 Mac 直连、重连和防回传 |
 | `apps/windows/Program.cs` | Windows 托盘、HTTPS 接口与配对 |
 | `apps/windows/SettingsWindow.cs` | Windows 原生设置与邀请操作 |
 | `apps/windows/Bridge.cs` | 任务状态、新旧内容判定、接收与反向发送 |
